@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groupe 24 · Maquette démo · Suivi patient assisté par IA</title>
+<!-- Polices Google (facultatif) : sans Internet, le navigateur utilise ses polices système. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0B1422;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform-origin:center center}
+body{margin:0}
+a{color:#1F5FBF}a:hover{color:#123E80}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:12px;padding:0 20px;min-height:48px;cursor:pointer;background:#1F5FBF;color:#fff}
+.btn:disabled{background:#B9C4D4;cursor:not-allowed}
+.btn2{font:600 13px Inter,sans-serif;border:1px solid #C9D3E1;border-radius:10px;padding:0 12px;min-height:44px;cursor:pointer;background:#fff;color:#1B2638}
+.h{font-family:'Space Grotesk',sans-serif;margin:0;color:#0F1B2D}
+.card{border:1px solid #E1E6EE;border-radius:14px;background:#fff}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#56627A}
+@keyframes blink{50%{opacity:.35}}
+.live{animation:blink 1.2s infinite}
+@media (prefers-reduced-motion: reduce){.live{animation:none}}
+</style>
+</head>
+<body>
+<!--
+  PPE Fil Rouge · Groupe 24 · Maquette interactive utilisée pour la vidéo de démo.
+  Fichier autonome : ouvrez-le directement dans un navigateur (double-clic), aucune installation.
+  Patient fictif, données simulées. L'IA propose, le médecin décide.
+-->
+<div id="stage"></div>
+<template id="tpl">
+<div style="width:1440px;height:900px;box-sizing:border-box;background:#EEF2F6;font-family:Inter,sans-serif;color:#1B2638;display:flex;flex-direction:column;overflow:hidden">
+
+<header style="height:64px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#0F1B2D;color:#fff">
+<div style="display:flex;align-items:center;gap:14px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7FB2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"></path></svg>
+<div>
+<div style="font:700 19px 'Space Grotesk',sans-serif">Suivi patient assisté par IA</div>
+<div style="font-size:12.5px;color:#AFC0D8">PPE Fil Rouge · Groupe 24 · Démo de la maquette</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<span style="font-size:12.5px;color:#D6E2F3;border:1px solid #3A4C68;border-radius:999px;padding:6px 12px">Patient fictif · données simulées</span>
+<span style="font-size:12.5px;font-weight:600;color:#0F1B2D;background:#FFD58A;border-radius:999px;padding:6px 12px">L'IA propose, le médecin décide</span>
+</div>
+</header>
+
+<nav aria-label="Étapes de la démo" style="height:56px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 20px;background:#fff;border-bottom:1px solid #DDE3EC">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="6">
+<button onClick="{{s.go}}" style="flex:1;min-height:40px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 8px;font:600 12.5px Inter,sans-serif;text-align:left;{{s.style}}">
+<span style="width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;{{s.dot}}">{{s.n}}</span>{{s.label}}</button>
+</sc-for>
+</nav>
+
+<main style="flex:1;min-height:0;display:flex;gap:24px;padding:16px 20px 20px">
+
+<!-- TABLETTE PATIENT -->
+<section aria-label="Tablette patient" style="width:548px;flex-shrink:0;background:#1B2430;border-radius:28px;padding:12px;box-sizing:border-box;display:flex">
+<div style="flex:1;background:#F8FAFC;border-radius:18px;display:flex;flex-direction:column;overflow:hidden">
+<div style="height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#fff;border-bottom:1px solid #E5EAF1">
+<span style="font-weight:700;font-size:14px">Tablette patient</span>
+<span style="font-size:12px;color:#56627A">Salle d'attente · Lit 3</span>
+</div>
+<div style="flex:1;overflow:auto;padding:22px 24px;display:flex;flex-direction:column;gap:16px">
+
+<sc-if value="{{p1}}" hint-placeholder-val="{{ true }}">
+<h1 class="h" style="font-size:30px">Bonjour et bienvenue</h1>
+<p style="margin:0;font-size:15.5px;line-height:1.5;color:#3A475C">Pendant votre attente, répondez à quelques questions sur cette tablette. Cela prend environ 2 minutes et évite de tout répéter au médecin.</p>
+<label style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Votre nom</span>
+<input value="{{name}}" onChange="{{onName}}" style="font:500 16px Inter,sans-serif;padding:12px 14px;border:1px solid #C9D3E1;border-radius:10px"></label>
+<div class="card" style="padding:14px 16px;display:flex;gap:16px">
+<div><div class="lbl">Âge</div><div style="font-weight:600;margin-top:4px">54 ans</div></div>
+<div><div class="lbl">Dossier</div><div style="font-weight:600;margin-top:4px">Hypertension · sous warfarine</div></div>
+</div>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:#3A475C;cursor:pointer">
+<input type="checkbox" checked="{{consent}}" onChange="{{toggleConsent}}" style="width:22px;height:22px;margin:0;flex-shrink:0">
+J'accepte que mes réponses et mes mesures servent à préparer ma consultation (RGPD).</label>
+<button class="btn" disabled="{{noConsent}}" onClick="{{start}}">Commencer le questionnaire</button>
+</sc-if>
+
+<sc-if value="{{p2}}" hint-placeholder-val="{{ false }}">
+<h1 class="h" style="font-size:26px">Quels symptômes avez-vous ?</h1>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{syms}}" as="c" hint-placeholder-count="6">
+<button onClick="{{c.toggle}}" aria-pressed="{{c.on}}" style="min-height:52px;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left;{{c.style}}">
+<span style="width:20px;height:20px;border-radius:6px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;{{c.box}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>{{c.label}}</button>
+</sc-for>
+</div>
+<label style="display:flex;flex-direction:column;gap:8px"><span style="display:flex;justify-content:space-between"><span class="lbl">Gêne ou douleur (0 à 10)</span><strong style="font-size:15px">{{pain}} / 10</strong></span>
+<input type="range" min="0" max="10" value="{{pain}}" onChange="{{onPain}}" style="width:100%;accent-color:#1F5FBF"></label>
+<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Depuis quand ?</span>
+<div style="display:flex;gap:8px">
+<sc-for list="{{durs}}" as="d" hint-placeholder-count="3">
+<button onClick="{{d.pick}}" style="flex:1;min-height:44px;border-radius:10px;font:600 13.5px Inter,sans-serif;cursor:pointer;{{d.style}}">{{d.label}}</button>
+</sc-for>
+</div></div>
+<button class="btn" onClick="{{sendQ}}">Envoyer mes réponses</button>
+</sc-if>
+
+<sc-if value="{{p3}}" hint-placeholder-val="{{ false }}">
+<h1 class="h" style="font-size:26px">Mesure de vos constantes</h1>
+<p style="margin:0;font-size:14.5px;color:#3A475C">Gardez le doigt posé sur le capteur et restez assis. La mesure est automatique.</p>
+<sc-if value="{{alert}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="background:#FDE8E6;color:#A11A12;border-radius:12px;padding:12px 14px;font-weight:600;font-size:14.5px">Votre oxygène est un peu bas. Une infirmière a été prévenue et arrive.</div>
+</sc-if>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<sc-for list="{{vitals}}" as="v" hint-placeholder-count="3">
+<div class="card" style="padding:14px;{{v.style}}"><div class="lbl">{{v.label}}</div>
+<div style="font:700 34px 'Space Grotesk',sans-serif;margin-top:6px;{{v.color}}">{{v.val}}</div><div style="font-size:12.5px;color:#56627A">{{v.unit}}</div></div>
+</sc-for>
+</div>
+<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between"><span class="lbl">ECG · AD8232</span><span class="live" style="font-size:12px;font-weight:600;color:#A11A12">● en direct</span></div>
+<svg width="100%" height="56" viewBox="0 0 236 48" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ecg}}" fill="none" stroke="#1F5FBF" stroke-width="1.6"></polyline></svg></div>
+<button class="btn" onClick="{{sendV}}">Terminer la mesure</button>
+</sc-if>
+
+<sc-if value="{{pWait}}" hint-placeholder-val="{{ false }}">
+<h1 class="h" style="font-size:28px">Merci, {{name}}</h1>
+<p style="margin:0;font-size:15.5px;line-height:1.5;color:#3A475C">Vos réponses et vos constantes ont bien été envoyées à l'équipe médicale.</p>
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px">
+<div class="lbl">Statut</div>
+<div style="font:700 22px 'Space Grotesk',sans-serif">{{waitTitle}}</div>
+<div style="font-size:14.5px;color:#3A475C;line-height:1.5">{{waitText}}</div>
+</div>
+<div class="card" style="padding:16px 20px;font-size:14px;color:#3A475C;line-height:1.5">Si vous vous sentez plus mal en attendant, appuyez sur le bouton d'appel à côté de vous.</div>
+</sc-if>
+
+<sc-if value="{{p6}}" hint-placeholder-val="{{ false }}">
+<h1 class="h" style="font-size:26px">Votre parcours dans l'hôpital</h1>
+<p style="margin:0;font-size:14.5px;line-height:1.5;color:#3A475C">Voici où aller et dans quel ordre. Cet écran se met à jour quand le médecin modifie votre parcours.</p>
+<sc-for list="{{wfKept}}" as="w" hint-placeholder-count="4">
+<div class="card" style="padding:12px 14px;display:flex;gap:12px;align-items:center">
+<span style="width:30px;height:30px;border-radius:50%;background:#1F5FBF;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">{{w.n}}</span>
+<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">{{w.t}}</div><div style="font-size:13px;color:#56627A">{{w.where}}</div></div>
+<span style="font-size:12.5px;color:#56627A">{{w.dur}}</span>
+</div>
+</sc-for>
+<div class="card" style="padding:14px 16px;border-color:#1F5FBF;background:#EAF1FC"><div class="lbl">Ensuite</div><div style="font:700 18px 'Space Grotesk',sans-serif;margin-top:4px;color:#123E80">{{orientText}}</div></div>
+<sc-if value="{{wfPending}}" hint-placeholder-val="{{ true }}"><div style="font-size:13.5px;color:#56627A">Parcours en cours de validation par le médecin.</div></sc-if>
+</sc-if>
+
+<sc-if value="{{p7}}" hint-placeholder-val="{{ false }}">
+<h1 class="h" style="font-size:26px">Votre suivi de traitement</h1>
+<div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+<div class="lbl">Plan validé par votre médecin</div>
+<sc-for list="{{plan}}" as="x" hint-placeholder-count="4">
+<div style="display:flex;gap:10px;font-size:14.5px;line-height:1.45"><span style="color:#1F5FBF;font-weight:700">✓</span><span>{{x.t}}</span></div>
+</sc-for>
+</div>
+<div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+<div class="lbl">Questionnaire du jour · J+2</div>
+<div style="font-weight:600;font-size:16px">Comment vous sentez-vous aujourd'hui ?</div>
+<div style="display:flex;gap:8px">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" style="flex:1;min-height:48px;border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer;{{m.style}}">{{m.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasMood}}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px;color:#3A475C">Réponse envoyée à votre médecin. Merci !</div></sc-if>
+</div>
+</sc-if>
+
+</div></div>
+</section>
+
+<!-- PIPELINE CENTRAL -->
+<section aria-label="Serveur et IA" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+<div class="lbl" style="padding-left:2px">Circulation des données</div>
+<div style="display:flex;flex-direction:column;gap:5px">
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="8">
+<div style="border-radius:10px;padding:6px 10px;display:flex;align-items:center;gap:8px;{{n.style}}">
+<span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;{{n.dot}}"></span>
+<div style="min-width:0"><div style="font-weight:700;font-size:12.5px">{{n.name}}</div><div style="font-size:11px;{{n.sub2}}">{{n.sub}}</div></div>
+</div>
+</sc-for>
+</div>
+<div class="card" style="padding:10px;display:flex;flex-direction:column;gap:6px">
+<div class="lbl">Commandes de démo</div>
+<button class="btn2" onClick="{{toggleLow}}" style="{{lowStyle}}">{{lowLabel}}</button>
+<button class="btn2" onClick="{{reset}}">Recommencer la démo</button>
+</div>
+<div style="flex:1;min-height:0;background:#0F1B2D;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;overflow:hidden">
+<div style="font:600 11px Inter,sans-serif;letter-spacing:.05em;color:#8FA3C0;text-transform:uppercase">Journal serveur</div>
+<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px">
+<sc-for list="{{logs}}" as="l" hint-placeholder-count="6">
+<div style="font:400 10.5px/1.4 'JetBrains Mono',monospace;flex-shrink:0;{{l.color}}">{{l.t}}</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<!-- TABLETTE MEDECIN -->
+<section aria-label="Tablette médecin" style="width:548px;flex-shrink:0;background:#1B2430;border-radius:28px;padding:12px;box-sizing:border-box;display:flex">
+<div style="flex:1;background:#F8FAFC;border-radius:18px;display:flex;flex-direction:column;overflow:hidden">
+<div style="height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#fff;border-bottom:1px solid #E5EAF1">
+<span style="font-weight:700;font-size:14px">Tablette médecin</span>
+<span style="font-size:12px;color:#56627A">Urgences · Box 2</span>
+</div>
+<div style="flex:1;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{alert}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="background:#A11A12;color:#fff;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:600">Alerte Raspberry Pi · {{name}} · SpO2 {{spo2}} % (seuil 92 %)</div>
+</sc-if>
+
+<sc-if value="{{dQueue}}" hint-placeholder-val="{{ true }}">
+<h2 class="h" style="font-size:22px">Salle d'attente</h2>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{queue}}" as="q" hint-placeholder-count="3">
+<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:12px;{{q.ring}}">
+<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">{{q.n}}</div><div style="font-size:13px;color:#56627A">{{q.s}}</div></div>
+<span style="font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px;{{q.badge}}">{{q.g}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{dVit}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:14px 16px">
+<div style="display:flex;justify-content:space-between"><span class="lbl">Constantes en direct · {{name}}</span><span class="live" style="font-size:12px;font-weight:600;color:#A11A12">● MQTT</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">
+<sc-for list="{{vitals}}" as="v" hint-placeholder-count="3">
+<div><div style="font-size:12px;color:#56627A">{{v.label}}</div><div style="font:700 24px 'Space Grotesk',sans-serif;{{v.color}}">{{v.val}}<span style="font:500 12px Inter,sans-serif;color:#56627A"> {{v.unit}}</span></div></div>
+</sc-for>
+</div></div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{dIA}}" hint-placeholder-val="{{ false }}">
+<h2 class="h" style="font-size:22px">Pré-diagnostic IA · {{name}}, 54 ans</h2>
+<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:7px">
+<sc-for list="{{checks}}" as="k" hint-placeholder-count="3">
+<div style="display:flex;gap:10px;font-size:13.5px;align-items:center"><span style="width:18px;font-weight:700;{{k.c}}">{{k.i}}</span><span style="{{k.c2}}">{{k.t}}</span></div>
+</sc-for>
+</div>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
+<div class="lbl">Hypothèses classées par gravité</div>
+<sc-for list="{{hyps}}" as="h" hint-placeholder-count="3">
+<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;{{h.badge}}">{{h.g}}</span><span style="font-weight:700;font-size:15px;flex:1">{{h.t}}</span><span style="font-size:13px;font-weight:600;color:#3A475C">{{h.c}} %</span></div>
+<div style="height:6px;background:#E5EAF1;border-radius:3px"><div style="height:6px;border-radius:3px;background:#1F5FBF;width:{{h.cw}}"></div></div>
+<div style="font-size:12.5px;color:#56627A">{{h.why}}</div>
+</div>
+</sc-for>
+<div style="background:#FEF0DD;color:#7A3405;border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.45"><strong>Filtre sécurité :</strong> patient sous warfarine. Éviter les AINS (ibuprofène), risque de saignement.</div>
+<button class="btn" onClick="{{toVal}}">Examiner et valider</button>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{dVal}}" hint-placeholder-val="{{ false }}">
+<h2 class="h" style="font-size:22px">Validation médicale</h2>
+<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.5;color:#3A475C"><strong style="color:#1B2638">{{name}}, 54 ans</strong> · {{symText}} · douleur {{pain}}/10 · {{durText}}<br>FC {{fc}} bpm · SpO2 {{spo2}} % · {{temp}} °C · HTA, warfarine</div>
+<sc-for list="{{hyps}}" as="h" hint-placeholder-count="3">
+<div class="card" style="padding:10px 12px;display:flex;align-items:center;gap:10px;{{h.ring}}">
+<span style="font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 8px;{{h.badge}}">{{h.g}}</span>
+<span style="flex:1;font-weight:600;font-size:14px;min-width:0">{{h.t}}</span>
+<button class="btn2" onClick="{{h.ok}}" style="{{h.okS}}">Valider</button>
+<button class="btn2" onClick="{{h.no}}" style="{{h.noS}}">Écarter</button>
+</div>
+</sc-for>
+<label style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Note du médecin (corrections, examens)</span>
+<textarea value="{{note}}" onChange="{{onNote}}" rows="2" style="font:400 14px Inter,sans-serif;padding:10px 12px;border:1px solid #C9D3E1;border-radius:10px;resize:none"></textarea></label>
+<button class="btn" disabled="{{cantSign}}" onClick="{{sign}}">Signer et voir le workflow proposé</button>
+<div style="font-size:12.5px;color:#56627A">Validez au moins une hypothèse. Chaque décision est tracée dans le dossier.</div>
+</sc-if>
+
+<sc-if value="{{dWf}}" hint-placeholder-val="{{ false }}">
+<h2 class="h" style="font-size:22px">Workflow de traitement proposé</h2>
+<div style="font-size:13px;color:#56627A;margin-top:-6px">Proposé par l'IA à partir du diagnostic validé : {{validText}}</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{wf}}" as="w" hint-placeholder-count="4">
+<div class="card" style="padding:5px 8px 5px 12px;display:flex;align-items:center;gap:10px;{{w.ring}}">
+<span style="width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;{{w.dot}}">{{w.n}}</span>
+<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px;{{w.strike}}">{{w.t}}</div><div style="font-size:12px;color:#56627A">{{w.where}}</div></div>
+<button class="btn2" onClick="{{w.toggle}}">{{w.btn}}</button>
+</div>
+</sc-for>
+<sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}"><button class="btn2" onClick="{{addStep}}" style="border-style:dashed">+ Ajouter : avis cardiologue</button></sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<div style="background:#FEF0DD;color:#7A3405;border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.4"><strong>Pharmaco :</strong> warfarine, pas d'AINS, contrôler l'INR.</div>
+<div style="background:#F1ECFA;color:#4A2B7A;border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.4"><strong>Psycho :</strong> patient inquiet, expliquer chaque étape.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Orientation du patient · IA : {{orientAI}}</span>
+<div style="display:flex;gap:6px">
+<sc-for list="{{orients}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" style="flex:1;min-height:44px;border-radius:10px;font:600 12.5px Inter,sans-serif;cursor:pointer;padding:0 6px;{{o.style}}">{{o.label}}</button>
+</sc-for>
+</div></div>
+<button class="btn" onClick="{{validateWf}}">{{wfBtn}}</button>
+</sc-if>
+
+<sc-if value="{{dSuivi}}" hint-placeholder-val="{{ false }}">
+<h2 class="h" style="font-size:22px">Suivi du traitement · {{name}}</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{phases}}" as="ph" hint-placeholder-count="3">
+<div class="card" style="padding:12px;{{ph.ring}}"><div class="lbl">{{ph.t}}</div>
+<sc-for list="{{ph.items}}" as="it" hint-placeholder-count="2"><div style="font-size:12.5px;line-height:1.4;margin-top:6px;color:#3A475C">{{it.t}}</div></sc-for>
+</div>
+</sc-for>
+</div>
+<div class="card" style="padding:12px 14px;{{moodCard}}"><div class="lbl">Questionnaire du jour (J+2)</div><div style="font-weight:700;font-size:16px;margin-top:4px">{{moodText}}</div></div>
+<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<div class="lbl">Décisions tracées</div>
+<sc-for list="{{decList}}" as="dl" hint-placeholder-count="2"><div style="font-size:13.5px"><strong>{{dl.v}}</strong> · {{dl.t}}</div></sc-for>
+<div style="font-size:13px;color:#56627A">Note : {{noteText}}</div>
+</div>
+</sc-if>
+
+</div></div>
+</section>
+</main>
+</div>
+</template>
+<script>
+// Mini moteur de rendu : modèle {{...}}, <sc-if>, <sc-for>, événements onClick / onChange.
+var __comp = null, __pending = false;
+var __root = document.getElementById('stage');
+var __TPL = document.getElementById('tpl');
+var __HOLE = /\{\{([^}]+)\}\}/g;
+function __schedule() { if (!__pending) { __pending = true; requestAnimationFrame(function () { __pending = false; __render(); }); } }
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(u) { if (typeof u === 'function') u = u(this.state, this.props); Object.assign(this.state, u || {}); __schedule(); }
+  forceUpdate() { __schedule(); }
+}
+function __get(scope, path) {
+  path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false;
+  if (/^-?\d/.test(path)) return Number(path);
+  var parts = path.split('.'), v;
+  for (var i = 0; i < scope.length; i++) { if (scope[i] && parts[0] in scope[i]) { v = scope[i][parts[0]]; break; } }
+  for (var k = 1; k < parts.length && v != null; k++) v = v[parts[k]];
+  return v;
+}
+function __interp(str, scope) { return str.replace(__HOLE, function (m, p) { var v = __get(scope, p); return v == null ? '' : String(v); }); }
+function __whole(str) { var m = (str || '').match(/^\s*\{\{([^}]+)\}\}\s*$/); return m ? m[1] : null; }
+function __build(node, scope, out) {
+  if (node.nodeType === 3) { out.appendChild(document.createTextNode(__interp(node.data, scope))); return; }
+  if (node.nodeType !== 1) return;
+  var tag = node.localName;
+  if (tag === 'sc-if') { if (__get(scope, __whole(node.getAttribute('value')))) node.childNodes.forEach(function (c) { __build(c, scope, out); }); return; }
+  if (tag === 'sc-for') {
+    var list = __get(scope, __whole(node.getAttribute('list'))) || [], as = node.getAttribute('as');
+    list.forEach(function (it, i) { var o = {}; o[as] = it; o.$index = i; var s = [o].concat(scope); node.childNodes.forEach(function (c) { __build(c, s, out); }); });
+    return;
+  }
+  var svg = node.namespaceURI === 'http://www.w3.org/2000/svg';
+  var el = svg ? document.createElementNS(node.namespaceURI, tag) : document.createElement(tag);
+  var type = (node.getAttribute('type') || '').toLowerCase(), val, hasVal = false;
+  Array.prototype.forEach.call(node.attributes, function (a) {
+    var name = a.name, w = __whole(a.value);
+    if (name.indexOf('hint-') === 0) return;
+    if (/^on/.test(name)) {
+      var fn = w ? __get(scope, w) : null; if (typeof fn !== 'function') return;
+      var ev = name.slice(2);
+      if (ev === 'change' && (tag === 'textarea' || (tag === 'input' && type !== 'checkbox' && type !== 'radio' && type !== 'range'))) ev = 'input';
+      el.addEventListener(ev, fn); return;
+    }
+    if (w !== null) {
+      var v = __get(scope, w);
+      if (name === 'value' && (tag === 'input' || tag === 'textarea')) { val = v; hasVal = true; return; }
+      if (name === 'checked' || name === 'disabled') { if (v) el.setAttribute(name, ''); el[name] = !!v; return; }
+      el.setAttribute(name, v == null ? '' : String(v));
+    } else el.setAttribute(name, __interp(a.value, scope));
+  });
+  node.childNodes.forEach(function (c) { __build(c, scope, el); });
+  if (hasVal) el.value = val == null ? '' : val;
+  out.appendChild(el);
+}
+function __render() {
+  var a = document.activeElement, fi = -1, ss = null, se = null;
+  function fields() { return Array.prototype.slice.call(__root.querySelectorAll('input,textarea')); }
+  if (a && __root.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { fi = fields().indexOf(a); try { ss = a.selectionStart; se = a.selectionEnd; } catch (e) {} }
+  var vals = __comp.renderVals(), frag = document.createDocumentFragment();
+  __TPL.content.childNodes.forEach(function (c) { __build(c, [vals], frag); });
+  __root.replaceChildren(frag);
+  if (fi >= 0) { var f = fields()[fi]; if (f) { f.focus(); try { if (ss != null) f.setSelectionRange(ss, se); } catch (e) {} } }
+}
+function __fit() { var s = Math.min(window.innerWidth / 1440, window.innerHeight / 900); __root.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; }
+function boot(C) {
+  __comp = new C({}); __fit(); window.addEventListener('resize', __fit);
+  __render(); if (__comp.componentDidMount) __comp.componentDidMount();
+}
+
+var SYMS = [['toux','Toux'],['fievre','Fièvre'],['essouff','Essoufflement'],['thorax','Douleur thoracique'],['fatigue','Fatigue'],['tete','Maux de tête']];
+var DUR = ['Moins de 24 h','1 à 3 jours','Plus de 3 jours'];
+var STEPS = ['Accueil','Symptômes','Constantes','Pré-diagnostic IA','Validation médecin','Workflow de traitement','Suivi'];
+var ORI = ['Retour à domicile avec suivi', 'Surveillance aux urgences', 'Hospitalisation en pneumologie'];
+var GR = { 'Urgent': { r: 0, s: 'background:#FDE8E6;color:#A11A12' }, 'Modéré': { r: 1, s: 'background:#FEF0DD;color:#8A3B06' }, 'Faible': { r: 2, s: 'background:#E3F2EA;color:#1B5E3B' }, 'En attente': { r: 3, s: 'background:#EEF1F5;color:#44516A' } };
+var HOT = { 1: ['Tablette patient'], 2: ['Tablette patient', 'Serveur FastAPI'], 3: ['Capteurs', 'Arduino', 'Raspberry Pi 5'], 4: ['Serveur FastAPI', 'Moteur IA', 'Filtres sécurité'], 5: ['Tablette médecin'], 6: ['Moteur IA', 'Tablette médecin', 'Tablette patient'], 7: ['Tablette patient', 'Serveur FastAPI', 'Tablette médecin'] };
+var NODES = [['Tablette patient', 'questionnaire · app Expo', 1], ['Capteurs', 'MAX30102 · AD8232 · MLX90614', 3], ['Arduino', 'acquisition · I2C', 3], ['Raspberry Pi 5', 'seuils d\'alerte · MQTT', 3], ['Serveur FastAPI', 'PostgreSQL · format FHIR', 2], ['Moteur IA', 'règles + LLM (RAG)', 4], ['Filtres sécurité', 'interactions · oublis', 4], ['Tablette médecin', 'valide ou corrige', 5]];
+var STAGES = ['Règles médicales : seuils et scores', 'RAG : protocoles et base médicaments', 'Filtres sécurité : interactions, oublis'];
+
+function now() { var d = new Date(); return d.toTimeString().slice(0, 8); }
+function init() {
+  return { step: 1, name: 'Karim B.', consent: false, sym: { toux: true, fievre: true, essouff: true, thorax: false, fatigue: false, tete: false }, pain: 4, dur: 1, tick: 0, low: false, stage: 0, dec: {}, note: '', mood: '', wfOff: {}, wfAdd: false, orient: -1, logs: [{ t: now() + ' [système] Démo prête · patient fictif n°24', k: 0 }] };
+}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = init(); }
+  componentDidMount() {
+    this.mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var self = this;
+    this.iv = setInterval(function () { self.onTick(); }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  reduced() { return !!(this.mq && this.mq.matches); }
+  addLogs(logs, msgs) {
+    var out = logs.slice();
+    msgs.forEach(function (m) { out.push({ t: now() + ' ' + m[0], k: m[1] || 0 }); });
+    return out.slice(-9);
+  }
+  onTick() {
+    var st = this.state, upd = {};
+    if (!this.reduced()) upd.tick = st.tick + 1;
+    if (st.step >= 4 && st.stage < 3) {
+      upd.stage = st.stage + 1;
+      var m = [['[ia] Règles médicales appliquées (seuils, scores)'], ['[ia] RAG : 3 protocoles consultés'], ['[sécurité] Interaction signalée : warfarine × AINS', 2]][st.stage];
+      var extra = st.stage === 2 ? [m, ['[api] Pré-diagnostic poussé sur la tablette médecin']] : [m];
+      upd.logs = this.addLogs(st.logs, extra);
+    }
+    this.setState(upd);
+  }
+  goto(n) {
+    var st = this.state, msgs = [], upd = { step: n };
+    var cnt = SYMS.filter(function (s) { return st.sym[s[0]]; }).length;
+    if (n === 2 && st.step < 2) msgs.push(['[tablette] Questionnaire ouvert · ' + st.name]);
+    if (n === 3 && st.step < 3) msgs.push(['[api] POST /fhir/QuestionnaireResponse · ' + cnt + ' symptômes']);
+    if (n === 4 && st.step < 4) { msgs.push(['[rpi] MQTT hopital/attente/lit3 · mesures envoyées']); msgs.push(['[api] Pré-diagnostic demandé au moteur IA']); }
+    if (n === 6 && st.step < 6) { msgs.push(['[médecin] Diagnostic signé · trace enregistrée', 1]); msgs.push(['[ia] Workflow de traitement proposé · ' + this.workflow().length + ' étapes']); }
+    if (n === 7 && st.step < 7) msgs.push(['[médecin] Workflow validé · parcours envoyé au patient', 1]);
+    if (n >= 4 && st.stage === 0 && this.reduced()) { upd.stage = 3; msgs.push(['[ia] Analyse terminée · filtres sécurité passés']); }
+    if (n < 4) upd.stage = 0;
+    upd.logs = this.addLogs(st.logs, msgs);
+    this.setState(upd);
+  }
+  hyps() {
+    var s = this.state.sym, low = this.state.low, L = [];
+    if ((s.essouff || low) && (s.toux || s.fievre)) {
+      var w = []; if (s.fievre) w.push('fièvre'); if (s.toux) w.push('toux'); if (s.essouff) w.push('essoufflement'); if (low) w.push('SpO2 basse');
+      L.push({ t: 'Pneumopathie infectieuse', g: low ? 'Urgent' : 'Modéré', c: low ? 78 : 63, why: 'Arguments : ' + w.join(', ') + '. Radio thoracique conseillée.' });
+    }
+    if (s.thorax) L.push({ t: 'Syndrome coronarien à écarter', g: 'Urgent', c: 21, why: 'Douleur thoracique chez un patient hypertendu. ECG 12 dérivations à faire.' });
+    if (s.fievre || s.fatigue || s.tete) L.push({ t: 'Syndrome grippal', g: 'Faible', c: 44, why: 'Fièvre ou fatigue, évolution récente, pas de signe de gravité isolé.' });
+    if (s.toux && !s.fievre) L.push({ t: 'Bronchite aiguë', g: 'Faible', c: 39, why: 'Toux sans fièvre, constantes stables.' });
+    if (!L.length) L.push({ t: 'Pas d\'hypothèse prioritaire', g: 'Faible', c: 30, why: 'Constantes normales, symptômes peu spécifiques. Examen clinique.' });
+    L.sort(function (a, b) { return GR[a.g].r - GR[b.g].r || b.c - a.c; });
+    return L.slice(0, 3);
+  }
+  workflow() {
+    var st = this.state, d = st.dec, W = [];
+    if (d['Pneumopathie infectieuse'] === 'ok') {
+      W.push({ k: 'radio', t: 'Radio thoracique', where: 'Radiologie · 1er étage, salle 12', dur: '15 min' });
+      W.push({ k: 'sang', t: 'Prise de sang (NFS, CRP, INR)', where: 'Box prélèvements · rez-de-chaussée', dur: '10 min' });
+      if (st.low) W.push({ k: 'o2', t: 'Oxygène jusqu\'à SpO2 ≥ 94 %', where: 'Infirmière · Box 2', dur: '30 min' });
+      W.push({ k: 'atb', t: 'Antibiotique selon le protocole', where: 'Prescrit et signé par le médecin', dur: '' });
+    }
+    if (d['Syndrome coronarien à écarter'] === 'ok') {
+      W.push({ k: 'ecg', t: 'ECG 12 dérivations + troponine', where: 'Box 2 · infirmière', dur: '10 min' });
+    }
+    if (d['Syndrome grippal'] === 'ok' || d['Bronchite aiguë'] === 'ok' || !W.length) {
+      W.push({ k: 'sympt', t: 'Traitement des symptômes (paracétamol)', where: 'Ordonnance remise à la sortie', dur: '' });
+    }
+    if (st.wfAdd) W.push({ k: 'cardio', t: 'Avis cardiologue', where: 'Cardiologie · 2e étage', dur: '20 min', added: true });
+    W.push({ k: 'reeval', t: 'Réévaluation à 48 h', where: 'Questionnaire sur la tablette + appel', dur: '' });
+    return W;
+  }
+  renderVals() {
+    var self = this, st = this.state, step = st.step;
+    var j = [0, 1, -1, 2, 0, -1, 1, -2][st.tick % 8];
+    var fc = (st.low ? 104 : 88) + j;
+    var spo2 = st.low ? 89 + (st.tick % 4 === 0 ? 1 : 0) : 96 + (st.tick % 5 === 0 ? 1 : 0);
+    var temp = (st.sym.fievre ? 38.4 : 36.8) + (st.tick % 6 === 0 ? 0.1 : 0);
+    var tempS = temp.toFixed(1).replace('.', ',');
+    var pts = [];
+    for (var i = 0; i < 60; i++) { var p = (i + st.tick * 4) % 15; var y = [24, 21, 4, 40, 24, 24, 24, 20, 19, 22][p]; pts.push((i * 4) + ',' + (y === undefined ? 24 : y)); }
+    var hy = this.hyps();
+    var dec = st.dec;
+    var okList = hy.filter(function (h) { return dec[h.t] === 'ok'; });
+    var pneumoOk = dec['Pneumopathie infectieuse'] === 'ok';
+    var topG = hy[0].g;
+    var karimG = step >= 4 && st.stage >= 3 ? topG : (st.low ? 'Urgent' : 'En attente');
+    var kStatus = ['Arrivée · consentement en cours', 'Questionnaire en cours', 'Mesure des constantes en cours', 'Pré-diagnostic prêt', 'En consultation', 'Workflow en validation', 'Sorti · suivi à domicile'][step - 1];
+    var queue = [
+      { n: st.name + ' · 54 ans', s: kStatus, g: karimG, me: true },
+      { n: 'Paul D. · 72 ans', s: 'Vertiges · pré-diagnostic prêt', g: 'Modéré' },
+      { n: 'Lucie M. · 31 ans', s: 'Entorse de la cheville', g: 'Faible' }
+    ].sort(function (a, b) { return GR[a.g].r - GR[b.g].r; }).map(function (q) {
+      return { n: q.n, s: q.s, g: q.g, badge: GR[q.g].s, ring: q.me ? 'border-color:#1F5FBF;box-shadow:0 0 0 2px #CFE0F8' : '' };
+    });
+    var symOn = SYMS.filter(function (s) { return st.sym[s[0]]; }).map(function (s) { return s[1].toLowerCase(); });
+    var moodOpts = ['Mieux', 'Pareil', 'Moins bien'];
+    var plan = [];
+    if (pneumoOk) plan.push({ t: 'Antibiotique selon le protocole, prescrit par votre médecin' });
+    plan.push({ t: 'Paracétamol si fièvre. Pas d\'ibuprofène (interaction avec votre traitement)' });
+    plan.push({ t: 'Mesure de l\'oxygène 2 fois par jour avec le capteur' });
+    plan.push({ t: 'Contrôle chez votre médecin à J+7' });
+    var moodText = st.mood ? 'Le patient se sent : ' + st.mood : 'En attente de la réponse du patient';
+    var moodCard = st.mood === 'Moins bien' ? 'border-color:#A11A12;background:#FDE8E6' : (st.mood === 'Mieux' ? 'border-color:#1B5E3B;background:#E3F2EA' : '');
+    var decList = Object.keys(dec).map(function (k) { return { t: k, v: dec[k] === 'ok' ? 'Validé' : 'Écarté' }; });
+    if (!decList.length) decList = [{ t: 'aucune hypothèse traitée', v: '—' }];
+    var wfAll = this.workflow(), off = st.wfOff;
+    var oAI = st.low && pneumoOk ? 2 : (st.low ? 1 : 0);
+    var oSel = st.orient < 0 ? oAI : st.orient;
+    var corrected = Object.keys(off).some(function (k) { return off[k]; }) || st.wfAdd || oSel !== oAI;
+    var kn = 0;
+    var wfKept = wfAll.filter(function (w) { return !off[w.k]; }).map(function (w) { kn++; return { n: kn, t: w.t, where: w.where, dur: w.dur }; });
+    var wn = 0;
+    var wfV = wfAll.map(function (w) { var o = !!off[w.k]; if (!o) wn++;
+      return { n: o ? '–' : wn, t: w.t, where: w.where + (w.added ? ' · ajouté par le médecin' : ''), btn: o ? 'Remettre' : 'Retirer',
+        strike: o ? 'text-decoration:line-through;color:#7A869A' : '',
+        ring: o ? 'opacity:.6' : (w.added ? 'border-color:#1B5E3B;background:#F3FAF6' : ''),
+        dot: o ? 'background:#EEF1F5;color:#56627A' : 'background:#1F5FBF;color:#fff',
+        toggle: function () { var n2 = Object.assign({}, off); n2[w.k] = !o; self.setState({ wfOff: n2, logs: self.addLogs(st.logs, [['[médecin] Workflow corrigé : ' + (o ? 'remis' : 'retiré') + ' « ' + w.t + ' »']]) }); } }; });
+    var validText = okList.map(function (h) { return h.t.toLowerCase(); }).join(', ') || 'aucun';
+    return {
+      wf: wfV, wfKept: wfKept, validText: validText,
+      canAdd: !st.wfAdd,
+      addStep: function () { self.setState({ wfAdd: true, logs: self.addLogs(st.logs, [['[médecin] Workflow corrigé : ajout « Avis cardiologue »']]) }); },
+      orientAI: ORI[oAI].toLowerCase(),
+      orients: ORI.map(function (l, i) { var on = i === oSel; return { label: l,
+        pick: function () { self.setState({ orient: i, logs: self.addLogs(st.logs, [['[médecin] Orientation : ' + l]]) }); },
+        style: on ? 'background:#1F5FBF;color:#fff;border:1px solid #1F5FBF' : 'background:#fff;color:#1B2638;border:1px solid #C9D3E1' }; }),
+      orientText: ORI[oSel],
+      wfPending: step === 6,
+      wfBtn: corrected ? 'Valider le workflow corrigé' : 'Valider le workflow',
+      validateWf: function () { self.goto(7); },
+      steps: STEPS.map(function (l, i) {
+        var n = i + 1, on = n === step, done = n < step;
+        return { n: n, label: l, go: function () { self.goto(n); },
+          style: on ? 'background:#1F5FBF;color:#fff;border:1px solid #1F5FBF' : (done ? 'background:#EAF1FC;color:#123E80;border:1px solid #CFE0F8' : 'background:#fff;color:#56627A;border:1px solid #DDE3EC'),
+          dot: on ? 'background:#fff;color:#1F5FBF' : (done ? 'background:#1F5FBF;color:#fff' : 'background:#EEF1F5;color:#56627A') };
+      }),
+      name: st.name, consent: st.consent, noConsent: !st.consent,
+      onName: function (e) { self.setState({ name: e.target.value }); },
+      toggleConsent: function () { self.setState({ consent: !st.consent }); },
+      start: function () { self.goto(2); },
+      p1: step === 1, p2: step === 2, p3: step === 3, pWait: step === 4 || step === 5, p6: step === 6, p7: step === 7,
+      dQueue: step <= 3, dVit: step === 3, dIA: step === 4, dVal: step === 5, dWf: step === 6, dSuivi: step === 7,
+      syms: SYMS.map(function (s) { var on = !!st.sym[s[0]]; return { label: s[1], on: on,
+        toggle: function () { var n = Object.assign({}, st.sym); n[s[0]] = !on; self.setState({ sym: n }); },
+        style: on ? 'background:#EAF1FC;border:2px solid #1F5FBF;color:#123E80' : 'background:#fff;border:2px solid #D5DCE6;color:#1B2638',
+        box: on ? 'background:#1F5FBF' : 'background:#fff;border:2px solid #B9C4D4;box-sizing:border-box' }; }),
+      pain: st.pain, onPain: function (e) { self.setState({ pain: Number(e.target.value) }); },
+      durs: DUR.map(function (d, i) { var on = i === st.dur; return { label: d, pick: function () { self.setState({ dur: i }); },
+        style: on ? 'background:#1F5FBF;color:#fff;border:1px solid #1F5FBF' : 'background:#fff;color:#1B2638;border:1px solid #C9D3E1' }; }),
+      sendQ: function () { self.goto(3); }, sendV: function () { self.goto(4); },
+      alert: st.low && step >= 3 && step <= 5, spo2: spo2, fc: fc, temp: tempS,
+      vitals: [
+        { label: 'Pouls', val: String(fc), unit: 'bpm', color: st.low ? 'color:#A11A12' : 'color:#0F1B2D', style: '' },
+        { label: 'SpO2', val: spo2 + ' %', unit: 'oxygène', color: st.low ? 'color:#A11A12' : 'color:#0F1B2D', style: st.low ? 'border-color:#A11A12;background:#FFF6F5' : '' },
+        { label: 'Temp.', val: tempS + '°', unit: 'MLX90614', color: temp >= 38 ? 'color:#8A3B06' : 'color:#0F1B2D', style: '' }
+      ],
+      ecg: pts.join(' '),
+      waitTitle: step === 5 ? 'Le médecin examine votre dossier' : (topG === 'Urgent' && st.stage >= 3 ? 'Vous êtes prioritaire' : 'Un médecin va vous recevoir'),
+      waitText: step === 5 ? 'Il relit vos réponses et vos constantes avant de vous voir. Il reste le seul à décider de votre traitement.' : 'Votre dossier est déjà prêt. Vous n\'aurez pas à répéter vos symptômes.',
+      plan: plan,
+      moods: moodOpts.map(function (m) { var on = st.mood === m; return { label: m,
+        pick: function () { var msgs = [['[suivi] J+2 · ressenti du patient : ' + m]]; if (m === 'Moins bien') msgs.push(['[suivi] Alerte envoyée au médecin', 2]); self.setState({ mood: m, logs: self.addLogs(st.logs, msgs) }); },
+        style: on ? 'background:#1F5FBF;color:#fff;border:1px solid #1F5FBF' : 'background:#fff;color:#1B2638;border:1px solid #C9D3E1' }; }),
+      hasMood: !!st.mood,
+      nodes: NODES.map(function (nd) {
+        var hot = HOT[step].indexOf(nd[0]) >= 0, on = step >= nd[2];
+        return { name: nd[0], sub: nd[1],
+          style: hot ? 'background:#1F5FBF;color:#fff;border:1px solid #1F5FBF' : (on ? 'background:#EAF1FC;color:#123E80;border:1px solid #CFE0F8' : 'background:#fff;color:#56627A;border:1px solid #DDE3EC'),
+          dot: hot ? 'background:#FFD58A' : (on ? 'background:#1F5FBF' : 'background:#C9D3E1'),
+          sub2: hot ? 'color:#DCE8FA' : 'color:#56627A' };
+      }),
+      lowLabel: st.low ? 'Rétablir l\'oxygène normal' : 'Simuler une baisse d\'oxygène',
+      lowStyle: st.low ? 'border-color:#A11A12;color:#A11A12' : '',
+      toggleLow: function () {
+        var low = !st.low;
+        var msgs = low ? [['[rpi] ALERTE locale : SpO2 89 % < seuil 92 %', 2], ['[api] Alerte poussée sur la tablette médecin', 2]] : [['[rpi] SpO2 revenue à la normale']];
+        self.setState({ low: low, logs: self.addLogs(st.logs, msgs) });
+      },
+      reset: function () { self.setState(init()); },
+      logs: st.logs.map(function (l) { return { t: l.t, color: l.k === 2 ? 'color:#FF9C92' : (l.k === 1 ? 'color:#9FE0B8' : 'color:#C9D6EA') }; }),
+      queue: queue,
+      checks: STAGES.map(function (t, i) { var done = st.stage > i, cur = st.stage === i;
+        return { t: t, i: done ? '✓' : (cur ? '…' : '○'), c: done ? 'color:#1B5E3B' : 'color:#56627A', c2: done ? 'color:#1B2638' : 'color:#56627A' }; }),
+      ready: st.stage >= 3,
+      hyps: hy.map(function (h) { var d = dec[h.t];
+        return { t: h.t, g: h.g, c: h.c, cw: h.c + '%', why: h.why, badge: GR[h.g].s,
+          ring: d === 'ok' ? 'border-color:#1B5E3B;background:#F3FAF6' : (d === 'no' ? 'opacity:.55' : ''),
+          okS: d === 'ok' ? 'background:#1B5E3B;color:#fff;border-color:#1B5E3B' : '',
+          noS: d === 'no' ? 'background:#44516A;color:#fff;border-color:#44516A' : '',
+          ok: function () { var n = Object.assign({}, dec); n[h.t] = 'ok'; self.setState({ dec: n, logs: self.addLogs(st.logs, [['[médecin] Validé : ' + h.t, 1]]) }); },
+          no: function () { var n = Object.assign({}, dec); n[h.t] = 'no'; self.setState({ dec: n, logs: self.addLogs(st.logs, [['[médecin] Écarté : ' + h.t]]) }); } }; }),
+      toVal: function () { self.goto(5); },
+      symText: symOn.length ? symOn.join(', ') : 'aucun symptôme',
+      durText: DUR[st.dur].toLowerCase(),
+      note: st.note, onNote: function (e) { self.setState({ note: e.target.value }); },
+      cantSign: okList.length === 0,
+      sign: function () { self.goto(6); },
+      phases: [
+        { t: 'Avant', ring: '', items: [{ t: '✓ Pré-diagnostic validé' }, { t: '✓ Workflow validé' }] },
+        { t: 'Pendant', ring: 'border-color:#1F5FBF;box-shadow:0 0 0 2px #CFE0F8', items: [{ t: 'J+2 · traitement en cours' }, { t: 'SpO2 suivie 2×/jour' }] },
+        { t: 'Après', ring: '', items: [{ t: 'Contrôle à J+7' }, { t: 'Bilan de sortie' }] }
+      ],
+      moodText: moodText, moodCard: moodCard,
+      decList: decList, noteText: st.note ? st.note : 'aucune'
+    };
+  }
+}
+boot(Component);
+</script>
+</body>
+</html>
